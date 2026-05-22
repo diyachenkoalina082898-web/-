@@ -1,0 +1,118 @@
+```html
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Кликер-Мания (Офлайн)</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        // Регистрация Service Worker для работы офлайн
+        if ('serviceWorker' in navigator) {
+            navigator.serviceWorker.register('sw.js').catch(console.error);
+        }
+    </script>
+</head>
+<body class="bg-slate-900 text-white min-h-screen flex flex-col items-center p-4">
+
+    <h1 class="text-4xl font-bold mb-6">Кликер</h1>
+    
+    <div class="text-center mb-8">
+        <p class="text-2xl">Очки: <span id="score" class="font-mono text-yellow-400">0</span></p>
+        <button id="clicker" class="mt-4 w-40 h-40 bg-blue-600 rounded-full hover:bg-blue-500 transition-transform active:scale-95 shadow-lg border-4 border-blue-400 text-xl font-bold">ЖМЯК!</button>
+    </div>
+
+    <div class="w-full max-w-md bg-slate-800 p-6 rounded-xl shadow-xl mb-6">
+        <h2 class="text-xl font-bold mb-4">Магазин</h2>
+        <button id="upgrade" class="w-full bg-green-600 p-3 rounded-lg hover:bg-green-500">
+            Улучшение (+1 к клику) - Цена: <span id="price">10</span>
+        </button>
+    </div>
+
+    <div class="w-full max-w-md bg-slate-800 p-6 rounded-xl shadow-xl">
+        <h2 class="text-xl font-bold mb-4">Настройки и обмен</h2>
+        <p class="mb-2">Ваш код: <span id="myCode" class="font-bold text-blue-300"></span></p>
+        <input type="text" id="targetCode" placeholder="Код получателя" class="w-full p-2 mb-2 bg-slate-700 rounded text-white">
+        <input type="number" id="sendAmount" placeholder="Сумма" class="w-full p-2 mb-2 bg-slate-700 rounded text-white">
+        <button id="sendBtn" onclick="sendPoints()" class="w-full bg-purple-600 p-2 rounded hover:bg-purple-500 mb-6 disabled:bg-gray-600">Отправить</button>
+        
+        <h3 class="text-lg font-bold mb-2">Секретный отдел</h3>
+        <input type="password" id="secret" placeholder="Секретный код" class="w-full p-2 mb-2 bg-slate-700 rounded text-white">
+        <input type="number" id="cheatAmount" placeholder="Кол-во очков" class="w-full p-2 mb-2 bg-slate-700 rounded text-white">
+        <button onclick="cheat()" class="w-full bg-red-600 p-2 rounded hover:bg-red-500">Накрутить!</button>
+    </div>
+
+    <script>
+        let score = 0;
+        let perClick = 1;
+        let price = 10;
+        let myCode = Math.floor(1000 + Math.random() * 9000);
+
+        document.getElementById('myCode').innerText = myCode;
+
+        function checkOnlineStatus() {
+            const isOnline = navigator.onLine;
+            document.getElementById('sendBtn').disabled = !isOnline;
+        }
+
+        window.addEventListener('online', checkOnlineStatus);
+        window.addEventListener('offline', checkOnlineStatus);
+        checkOnlineStatus();
+
+        function updateUI() {
+            document.getElementById('score').innerText = score;
+            document.getElementById('price').innerText = price;
+        }
+
+        document.getElementById('clicker').onclick = () => {
+            score += perClick;
+            updateUI();
+        };
+
+        document.getElementById('upgrade').onclick = () => {
+            if (score >= price) {
+                score -= price;
+                perClick += 1;
+                price = Math.floor(price * 1.5);
+                updateUI();
+            } else {
+                alert("Недостаточно очков!");
+            }
+        };
+
+        function sendPoints() {
+            if (!navigator.onLine) {
+                alert("Ошибка: обмен возможен только при включенном интернете!");
+                return;
+            }
+            const target = document.getElementById('targetCode').value;
+            const amount = parseInt(document.getElementById('sendAmount').value);
+            
+            if (amount > 0 && amount <= score) {
+                score -= amount;
+                alert(`Успешно! ${amount} очков отправлено.`);
+                updateUI();
+            } else {
+                alert("Ошибка: проверьте сумму.");
+            }
+        }
+
+        function cheat() {
+            const secret = document.getElementById('secret').value;
+            const amount = parseInt(document.getElementById('cheatAmount').value);
+            
+            if (secret === "1998") {
+                if (!isNaN(amount)) {
+                    score += amount;
+                    updateUI();
+                    alert(`Готово! Добавлено ${amount} очков.`);
+                }
+            } else {
+                alert("Неверный код!");
+            }
+        }
+    </script>
+</body>
+</html>
+
+```
